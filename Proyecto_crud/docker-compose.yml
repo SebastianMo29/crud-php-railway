@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    
+    # 🌟 CORRECCIÓN: AGREGAR VARIABLES DE ENTORNO PARA QUE PHP SE CONECTE A LA DB
+    environment:
+      MYSQL_HOST: db       # CRUCIAL: Usa el nombre del servicio de la DB (que es 'db')
+      MYSQL_USER: user     # Debe coincidir con el usuario en el servicio 'db'
+      MYSQL_PASSWORD: user123 # Debe coincidir con la contraseña en el servicio 'db'
+      MYSQL_DATABASE: crud_db # Debe coincidir con la DB en el servicio 'db'
+
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: crud_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    # Quita o cambia el puerto 3306 si tu XAMPP/WAMP lo está usando
+    ports:
+      - "3306:3306" 
+    volumes:
+      - db_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root123
+    depends_on:
+      - db
+
+volumes:
+  db_data:
